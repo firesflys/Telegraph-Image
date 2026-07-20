@@ -63,7 +63,12 @@ export async function onRequest(context) {
                 fileSize: 0,
             }
         };
-        await env.img_url.put(params.id, "", { metadata: record.metadata });
+        try {
+            await env.img_url.put(params.id, "", { metadata: record.metadata });
+        } catch (e) {
+            console.error("KV write failed during metadata init, returning image directly:", e.message);
+            return response;
+        }
     }
 
     const metadata = {
@@ -121,7 +126,11 @@ export async function onRequest(context) {
     // Only save metadata if content is not adult content
     // Adult content cases are already handled above and will not reach this point
     console.log("Saving metadata");
-    await env.img_url.put(params.id, "", { metadata });
+    try {
+        await env.img_url.put(params.id, "", { metadata });
+    } catch (e) {
+        console.error("KV write failed during metadata save, returning image directly:", e.message);
+    }
 
     // Return file content
     return response;

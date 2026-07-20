@@ -51,16 +51,20 @@ export async function onRequestPost(context) {
 
         // 将文件信息保存到 KV 存储
         if (env.img_url) {
-            await env.img_url.put(`${fileId}.${fileExtension}`, "", {
-                metadata: {
-                    TimeStamp: Date.now(),
-                    ListType: "None",
-                    Label: "None",
-                    liked: false,
-                    fileName: fileName,
-                    fileSize: uploadFile.size,
-                }
-            });
+            try {
+                await env.img_url.put(`${fileId}.${fileExtension}`, "", {
+                    metadata: {
+                        TimeStamp: Date.now(),
+                        ListType: "None",
+                        Label: "None",
+                        liked: false,
+                        fileName: fileName,
+                        fileSize: uploadFile.size,
+                    }
+                });
+            } catch (e) {
+                console.error("KV write failed during upload, image already on Telegram:", e.message);
+            }
         }
 
         return new Response(
